@@ -1,25 +1,56 @@
-import logo from './logo.svg';
-import './App.css';
+import { useState } from "react";
+import "./index.css";
 
-function App() {
+export default function App() {
+  const [notes, setNotes] = useState([
+    {
+      id: 1,
+      content: "This is my first note!"
+    }
+  ]);
+
+  const [inputNote, setInputNote] = useState("");
+
+  function handleInputChange(event) {
+    setInputNote(event.target.value);
+  }
+
+  function handleAddNote(e) {
+    e.preventDefault();
+
+    if (inputNote.trim() === "") return;
+
+    const newNote = {
+      id: Date.now(),
+      content: inputNote
+    };
+
+    setNotes([...notes, newNote]);
+    setInputNote("");
+  }
+
+  function handleDeleteNote(id) {
+    setNotes(notes.filter(note => note.id !== id));
+  }
+
   return (
+    <>
     <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+      <h1>Notes</h1>
+      <p>This is a simple notes application.</p>
+      <form className="note-input" onSubmit={handleAddNote}>
+        <input type="text" placeholder="Enter your note here" value={inputNote} onChange={handleInputChange}/>
+        <button>Add Note</button>
+      </form>
+      <ul className="notes-list">
+        {notes.map((note) => (
+          <li key={note.id} className="note-item">
+            {note.content}
+            <button className="delete-button" onClick={() => handleDeleteNote(note.id)}>Delete</button>
+          </li>
+        ))}
+      </ul>
     </div>
+    </>
   );
 }
-
-export default App;
